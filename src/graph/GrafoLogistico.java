@@ -120,4 +120,54 @@ public class GrafoLogistico {
         }
         return total;
     }
+
+    // Recorrido BFS (Anchura - usa Cola)
+    public List<UbicacionRed> recorridoBFS(String idInicio) {
+        List<UbicacionRed> resultado = new ArrayList<>();
+        String inicio = idInicio.toUpperCase();
+        if (!vertices.containsKey(inicio)) return resultado;
+
+        Set<String> visitados = new HashSet<>();
+        Queue<String> cola = new LinkedList<>();
+
+        visitados.add(inicio);
+        cola.offer(inicio);
+
+        while (!cola.isEmpty()) {
+            String actualId = cola.poll();
+            resultado.add(vertices.get(actualId));
+
+            for (Edge edge : adyacencias.get(actualId)) {
+                String vecinoId = edge.getDestino().getId().toUpperCase();
+                if (!visitados.contains(vecinoId)) {
+                    visitados.add(vecinoId);
+                    cola.offer(vecinoId);
+                }
+            }
+        }
+        return resultado;
+    }
+
+    // Recorrido DFS (Profundidad - recursivo)
+    public List<UbicacionRed> recorridoDFS(String idInicio) {
+        List<UbicacionRed> resultado = new ArrayList<>();
+        String inicio = idInicio.toUpperCase();
+        if (!vertices.containsKey(inicio)) return resultado;
+
+        Set<String> visitados = new HashSet<>();
+        dfsRecursivo(inicio, visitados, resultado);
+        return resultado;
+    }
+
+    private void dfsRecursivo(String actualId, Set<String> visitados, List<UbicacionRed> resultado) {
+        visitados.add(actualId);
+        resultado.add(vertices.get(actualId));
+
+        for (Edge edge : adyacencias.get(actualId)) {
+            String vecinoId = edge.getDestino().getId().toUpperCase();
+            if (!visitados.contains(vecinoId)) {
+                dfsRecursivo(vecinoId, visitados, resultado);
+            }
+        }
+    }
 }
