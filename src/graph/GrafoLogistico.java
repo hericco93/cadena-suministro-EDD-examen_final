@@ -170,4 +170,99 @@ public class GrafoLogistico {
             }
         }
     }
+
+    // Encontrar un camino (menor cantidad de saltos usando BFS)
+    public List<UbicacionRed> buscarCamino(String idOrigen, String idDestino) {
+        String origen = idOrigen.toUpperCase();
+        String destino = idDestino.toUpperCase();
+        if (!vertices.containsKey(origen) || !vertices.containsKey(destino)) {
+            return Collections.emptyList();
+        }
+
+        Map<String, String> predecesores = new HashMap<>();
+        Set<String> visitados = new HashSet<>();
+        Queue<String> cola = new LinkedList<>();
+
+        visitados.add(origen);
+        cola.offer(origen);
+
+        boolean encontrado = false;
+        while (!cola.isEmpty()) {
+            String actual = cola.poll();
+            if (actual.equals(destino)) {
+                encontrado = true;
+                break;
+            }
+            for (Edge edge : adyacencias.get(actual)) {
+                String vecino = edge.getDestino().getId().toUpperCase();
+                if (!visitados.contains(vecino)) {
+                    visitados.add(vecino);
+                    predecesores.put(vecino, actual);
+                    cola.offer(vecino);
+                }
+            }
+        }
+
+        if (!encontrado) return Collections.emptyList();
+
+        List<UbicacionRed> camino = new ArrayList<>();
+        String paso = destino;
+        while (paso != null) {
+            camino.add(0, vertices.get(paso));
+            paso = predecesores.get(paso);
+        }
+        return camino;
+    }
+
+    // Algoritmo de Dijkstra: Ruta de menor distancia (km) entre origen y destino
+    public String rutaMasCortaDijkstra(String idOrigen, String idDestino) {
+        String origen = idOrigen.toUpperCase();
+        String destino = idDestino.toUpperCase();
+
+        if (!vertices.containsKey(origen) || !vertices.containsKey(destino)) {
+            return "ERROR: Origen o destino no existen en la red.";
+        }
+
+        Map<String, Double> distancias = new HashMap<>();
+        Map<String, String> predecesores = new HashMap<>();
+        PriorityQueue<String> colaPrioridad = new PriorityQueue<>(Comparator.comparingDouble(distancias::get));
+
+        for (String id : vertices.keySet()) {
+            distancias.put(id, Double.POSITIVE_INFINITY);
+        }
+        distancias.put(origen, 0.0);
+        colaPrioridad.offer(origen);
+
+        while (!colaPrioridad.isEmpty()) {
+            String actual = colaPrioridad.poll();
+            if (actual.equals(destino)) break;
+
+            for (Edge edge : adyacencias.get(actual)) {
+                String vecino = edge.getDestino().getId().toUpperCase();
+                double nuevaDistancia = distancias.get(actual) + edge.getDistanciaKm();
+
+                if (nuevaDistancia < distancias.get(vecino)) {
+                    distancias.put(vecino, nuevaDistancia);
+                    predecesores.put(vecino, actual);
+                    colaPrioridad.remove(vecino);
+                    colaPrioridad.offer(vecino);
+                }
+            }
+        }
+
+        if (distancias.get(destino) == Double.POSITIVE_INFINITY) {
+            return "No existe ninguna ruta disponible desde " + origen + " hasta " + destino + ".";
+        }
+
+        List<String> ruta = new ArrayList<>();
+        String paso = destino;
+        while (paso != null) {
+            UbicacionRed u = vertices.get(paso);
+            ruta.add(0, u.getNombre() + " [" + u.getId() + "]");
+            paso = predecesores.get(paso);
+        }
+
+        return "Ruta óptima: " + String.join(" -> ", ruta) +
+                "\nDistancia total: " + distancias.get(destino) + " km";
+    }
 }
