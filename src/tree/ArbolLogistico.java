@@ -1,7 +1,9 @@
 package tree;
 
 import model.ElementoLogistico;
+import java.util.LinkedList;
 import java.util.ArrayList;
+import java.util.Queue;
 import java.util.List;
 
 public class ArbolLogistico {
@@ -124,5 +126,56 @@ public class ArbolLogistico {
             }
         }
         return maxAltura + 1;
+    }
+
+    // Recorrido 1: En profundidad (Preorden)
+    public List<ElementoLogistico> recorridoProfundidad() {
+        List<ElementoLogistico> resultado = new ArrayList<>();
+        recorridoProfundidadRecursivo(root, resultado);
+        return resultado;
+    }
+
+    private void recorridoProfundidadRecursivo(TreeNode<ElementoLogistico> nodo, List<ElementoLogistico> resultado) {
+        if (nodo == null) return;
+        resultado.add(nodo.getData());
+        for (TreeNode<ElementoLogistico> hijo : nodo.getChildren()) {
+            recorridoProfundidadRecursivo(hijo, resultado);
+        }
+    }
+
+    // Recorrido 2: Por niveles (usando Cola)
+    public List<ElementoLogistico> recorridoPorNiveles() {
+        List<ElementoLogistico> resultado = new ArrayList<>();
+        if (root == null) return resultado;
+
+        Queue<TreeNode<ElementoLogistico>> cola = new LinkedList<>();
+        cola.offer(root);
+
+        while (!cola.isEmpty()) {
+            TreeNode<ElementoLogistico> actual = cola.poll();
+            resultado.add(actual.getData());
+            for (TreeNode<ElementoLogistico> hijo : actual.getChildren()) {
+                cola.offer(hijo);
+            }
+        }
+        return resultado;
+    }
+
+    // Representación visual jerárquica en consola
+    public void mostrarArbol() {
+        if (root == null) {
+            System.out.println("El árbol está vacío.");
+            return;
+        }
+        mostrarRecursivo(root, "", true);
+    }
+
+    private void mostrarRecursivo(TreeNode<ElementoLogistico> nodo, String prefijo, boolean esUltimo) {
+        System.out.println(prefijo + (esUltimo ? "└── " : "├── ") + nodo.getData());
+        List<TreeNode<ElementoLogistico>> hijos = nodo.getChildren();
+        for (int i = 0; i < hijos.size(); i++) {
+            boolean ultimoHijo = (i == hijos.size() - 1);
+            mostrarRecursivo(hijos.get(i), prefijo + (esUltimo ? "    " : "│   "), ultimoHijo);
+        }
     }
 }
